@@ -5,7 +5,7 @@ Shared React UI primitives for CheFu products.
 ## Install
 
 ```bash
-npm install https://github.com/CheFu-code/CheFu-UI/archive/refs/heads/main.tar.gz
+npm install https://codeload.github.com/CheFu-code/CheFu-UI/tar.gz/refs/heads/main
 ```
 
 ## User Dropdown
