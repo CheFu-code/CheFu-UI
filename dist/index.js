@@ -142,10 +142,6 @@ function CheFuUserDropdown({
               ) : getInitials(user)
             }
           ),
-          /* @__PURE__ */ jsxs("span", { className: "hidden min-w-0 flex-col leading-tight sm:flex", children: [
-            /* @__PURE__ */ jsx("span", { className: "max-w-36 truncate text-sm font-semibold", children: displayName }),
-            /* @__PURE__ */ jsx("span", { className: "max-w-36 truncate text-xs text-slate-300", children: email })
-          ] }),
           /* @__PURE__ */ jsx(
             ChevronDown,
             {

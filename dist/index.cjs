@@ -159,10 +159,6 @@ function CheFuUserDropdown({
               ) : getInitials(user)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "hidden min-w-0 flex-col leading-tight sm:flex", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "max-w-36 truncate text-sm font-semibold", children: displayName }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "max-w-36 truncate text-xs text-slate-300", children: email })
-          ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             import_lucide_react.ChevronDown,
             {

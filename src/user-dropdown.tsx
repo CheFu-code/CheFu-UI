@@ -202,12 +202,6 @@ export function CheFuUserDropdown({
             getInitials(user)
           )}
         </span>
-        <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-          <span className="max-w-36 truncate text-sm font-semibold">
-            {displayName}
-          </span>
-          <span className="max-w-36 truncate text-xs text-slate-300">{email}</span>
-        </span>
         <ChevronDown
           aria-hidden="true"
           className={cx(
