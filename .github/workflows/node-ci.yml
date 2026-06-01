@@ -1,0 +1,55 @@
+name: Node CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version used for install, typecheck, and build.
+        required: false
+        type: string
+        default: "22"
+      typecheck-command:
+        description: Command that verifies TypeScript types.
+        required: false
+        type: string
+        default: npm run typecheck
+      build-command:
+        description: Command that verifies the production build.
+        required: false
+        type: string
+        default: npm run build
+      pack-command:
+        description: Optional package dry-run command for libraries.
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: ${{ inputs.typecheck-command }}
+
+      - name: Build
+        run: ${{ inputs.build-command }}
+
+      - name: Package dry run
+        if: ${{ inputs.pack-command != '' }}
+        run: ${{ inputs.pack-command }}
