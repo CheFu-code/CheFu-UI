@@ -23,6 +23,11 @@ on:
         required: false
         type: string
         default: ""
+      smoke-command:
+        description: Optional smoke-check command.
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -53,3 +58,7 @@ jobs:
       - name: Package dry run
         if: ${{ inputs.pack-command != '' }}
         run: ${{ inputs.pack-command }}
+
+      - name: Smoke checks
+        if: ${{ inputs.smoke-command != '' }}
+        run: ${{ inputs.smoke-command }}
