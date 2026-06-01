@@ -1,6 +1,7 @@
 import * as react_jsx_runtime from 'react/jsx-runtime';
 import { LucideIcon } from 'lucide-react';
 
+type CheFuUserDropdownVariant = "cyan" | "neutral" | "purple";
 type CheFuUserDropdownUser = {
     displayName?: string | null;
     email?: string | null;
@@ -28,8 +29,9 @@ type CheFuUserDropdownProps = {
     signOutLabel?: string;
     triggerClassName?: string;
     user: CheFuUserDropdownUser;
-    variant?: "cyan" | "neutral" | "purple";
+    variant?: CheFuUserDropdownVariant;
 };
+
 declare function CheFuUserDropdown({ accountHref, accountLabel, actions, align, className, menuPlacement, onSignOut, pendingSignOut, showUserDetails, signOutLabel, triggerClassName, user, variant, }: CheFuUserDropdownProps): react_jsx_runtime.JSX.Element;
 
-export { CheFuUserDropdown, type CheFuUserDropdownAction, type CheFuUserDropdownProps, type CheFuUserDropdownUser };
+export { CheFuUserDropdown, type CheFuUserDropdownAction, type CheFuUserDropdownProps, type CheFuUserDropdownUser, type CheFuUserDropdownVariant };

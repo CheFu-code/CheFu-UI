@@ -5,13 +5,13 @@ Shared React UI primitives for CheFu products.
 ## Install
 
 ```bash
-npm install https://codeload.github.com/CheFu-code/CheFu-UI/tar.gz/refs/heads/main
+npm install chefu-ui
 ```
 
 ## User Dropdown
 
 ```tsx
-import { CheFuUserDropdown } from "@chefu/ui";
+import { CheFuUserDropdown } from "chefu-ui";
 
 export function AccountMenu() {
   return (

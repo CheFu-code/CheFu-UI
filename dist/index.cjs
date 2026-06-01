@@ -24,30 +24,11 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 
-// src/user-dropdown.tsx
+// src/user-dropdown/CheFuUserDropdown.tsx
 var import_lucide_react = require("lucide-react");
 var import_react = require("react");
-var import_jsx_runtime = require("react/jsx-runtime");
-var variantClasses = {
-  cyan: {
-    avatar: "from-cyan-300 to-emerald-300 text-slate-950",
-    focus: "focus-visible:ring-cyan-300/60",
-    hover: "hover:border-cyan-300/45 hover:bg-cyan-300/10",
-    icon: "text-cyan-200"
-  },
-  neutral: {
-    avatar: "from-slate-100 to-slate-300 text-slate-950",
-    focus: "focus-visible:ring-slate-200/50",
-    hover: "hover:border-white/25 hover:bg-white/10",
-    icon: "text-slate-200"
-  },
-  purple: {
-    avatar: "from-fuchsia-300 to-violet-300 text-slate-950",
-    focus: "focus-visible:ring-fuchsia-300/60",
-    hover: "hover:border-fuchsia-300/45 hover:bg-fuchsia-300/10",
-    icon: "text-fuchsia-200"
-  }
-};
+
+// src/user-dropdown/utils.ts
 function cx(...classes) {
   return classes.filter(Boolean).join(" ");
 }
@@ -59,6 +40,13 @@ function getInitials(user) {
   }
   return parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
 }
+function getActionKey(action, index) {
+  var _a;
+  return `${(_a = action.href) != null ? _a : "action"}-${action.label}-${index}`;
+}
+
+// src/user-dropdown/ActionContent.tsx
+var import_jsx_runtime = require("react/jsx-runtime");
 function ActionContent({
   children,
   danger,
@@ -83,6 +71,31 @@ function ActionContent({
     ] })
   ] });
 }
+
+// src/user-dropdown/styles.ts
+var variantClasses = {
+  cyan: {
+    avatar: "from-cyan-300 to-emerald-300 text-slate-950",
+    focus: "focus-visible:ring-cyan-300/60",
+    hover: "hover:border-cyan-300/45 hover:bg-cyan-300/10",
+    icon: "text-cyan-200"
+  },
+  neutral: {
+    avatar: "from-slate-100 to-slate-300 text-slate-950",
+    focus: "focus-visible:ring-slate-200/50",
+    hover: "hover:border-white/25 hover:bg-white/10",
+    icon: "text-slate-200"
+  },
+  purple: {
+    avatar: "from-fuchsia-300 to-violet-300 text-slate-950",
+    focus: "focus-visible:ring-fuchsia-300/60",
+    hover: "hover:border-fuchsia-300/45 hover:bg-fuchsia-300/10",
+    icon: "text-fuchsia-200"
+  }
+};
+
+// src/user-dropdown/CheFuUserDropdown.tsx
+var import_jsx_runtime2 = require("react/jsx-runtime");
 function CheFuUserDropdown({
   accountHref,
   accountLabel = "Manage account",
@@ -224,8 +237,8 @@ function CheFuUserDropdown({
       (_d = items[items.length - 1]) == null ? void 0 : _d.focus();
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref: rootRef, className: cx("relative inline-flex", className), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { ref: rootRef, className: cx("relative inline-flex", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "button",
       {
         "aria-controls": open ? menuId : void 0,
@@ -248,14 +261,14 @@ function CheFuUserDropdown({
         ref: triggerRef,
         type: "button",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "span",
             {
               className: cx(
                 "grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br text-xs font-bold shadow-inner ring-1 ring-white/15",
                 tone.avatar
               ),
-              children: user.photoURL ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              children: user.photoURL ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "img",
                 {
                   alt: "",
@@ -266,11 +279,11 @@ function CheFuUserDropdown({
               ) : getInitials(user)
             }
           ),
-          showUserDetails ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "min-w-0 pr-1", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "block max-w-36 truncate text-sm font-semibold leading-4", children: displayName }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "block max-w-36 truncate text-[11px] leading-4 text-slate-400", children: email })
+          showUserDetails ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "min-w-0 pr-1", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "block max-w-36 truncate text-sm font-semibold leading-4", children: displayName }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "block max-w-36 truncate text-[11px] leading-4 text-slate-400", children: email })
           ] }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             import_lucide_react.ChevronDown,
             {
               "aria-hidden": "true",
@@ -283,7 +296,7 @@ function CheFuUserDropdown({
         ]
       }
     ),
-    open ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+    open ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "div",
       {
         className: cx(
@@ -297,15 +310,15 @@ function CheFuUserDropdown({
         ref: menuRef,
         role: "menu",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "border-b border-white/10 bg-white/[0.04] p-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "flex items-center gap-3", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "border-b border-white/10 bg-white/[0.04] p-4", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "flex items-center gap-3", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "span",
               {
                 className: cx(
                   "grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-bold ring-1 ring-white/15",
                   tone.avatar
                 ),
-                children: user.photoURL ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                children: user.photoURL ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "img",
                   {
                     alt: "",
@@ -316,13 +329,13 @@ function CheFuUserDropdown({
                 ) : getInitials(user)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "min-w-0", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "truncate text-sm font-semibold", children: displayName }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "truncate text-xs text-slate-400", children: email })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "min-w-0", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "truncate text-sm font-semibold", children: displayName }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "truncate text-xs text-slate-400", children: email })
             ] })
           ] }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "p-2", children: [
-            accountHref ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "p-2", children: [
+            accountHref ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
               "a",
               {
                 className: cx(
@@ -334,8 +347,8 @@ function CheFuUserDropdown({
                 onClick: () => setOpen(false),
                 role: "menuitem",
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionContent, { icon: import_lucide_react.UserRound, children: accountLabel }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ActionContent, { icon: import_lucide_react.UserRound, children: accountLabel }),
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     import_lucide_react.ExternalLink,
                     {
                       "aria-hidden": "true",
@@ -346,8 +359,7 @@ function CheFuUserDropdown({
               }
             ) : null,
             actions.map((action, index) => {
-              var _a;
-              const actionKey = `${(_a = action.href) != null ? _a : "action"}-${action.label}-${index}`;
+              const actionKey = getActionKey(action, index);
               const actionPending = pendingActionKey === actionKey;
               const actionDisabled = action.disabled || actionPending;
               const itemClassName = cx(
@@ -358,7 +370,7 @@ function CheFuUserDropdown({
                 "focus-visible:outline-none focus-visible:ring-2"
               );
               if (action.href) {
-                return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "a",
                   {
                     "aria-disabled": actionDisabled || void 0,
@@ -372,7 +384,7 @@ function CheFuUserDropdown({
                       setOpen(false);
                     },
                     role: "menuitem",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                       ActionContent,
                       {
                         danger: action.danger,
@@ -386,7 +398,7 @@ function CheFuUserDropdown({
                   actionKey
                 );
               }
-              return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "button",
                 {
                   "aria-busy": actionPending || void 0,
@@ -395,7 +407,7 @@ function CheFuUserDropdown({
                   onClick: () => closeAfterAction(action.onClick, actionKey),
                   role: "menuitem",
                   type: "button",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     ActionContent,
                     {
                       danger: action.danger,
@@ -410,7 +422,7 @@ function CheFuUserDropdown({
               );
             })
           ] }),
-          onSignOut ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "border-t border-white/10 p-2", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          onSignOut ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "border-t border-white/10 p-2", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "button",
             {
               className: cx(
@@ -422,7 +434,7 @@ function CheFuUserDropdown({
               onClick: () => closeAfterAction(onSignOut, "sign-out"),
               role: "menuitem",
               type: "button",
-              children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 ActionContent,
                 {
                   danger: true,
