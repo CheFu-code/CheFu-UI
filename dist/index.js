@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import {
   useEffect,
+  useId,
   useRef,
   useState
 } from "react";
@@ -44,12 +45,26 @@ function getInitials(user) {
 }
 function ActionContent({
   children,
+  danger,
+  description,
   icon: Icon,
   muted
 }) {
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    Icon ? /* @__PURE__ */ jsx(Icon, { "aria-hidden": "true", className: "h-4 w-4" }) : null,
-    /* @__PURE__ */ jsx("span", { className: cx("min-w-0 truncate", muted && "text-slate-400"), children })
+    Icon ? /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: cx(
+          "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/[0.06] transition group-hover:bg-white/[0.1]",
+          danger ? "text-rose-200" : "text-slate-200"
+        ),
+        children: /* @__PURE__ */ jsx(Icon, { "aria-hidden": "true", className: "h-4 w-4" })
+      }
+    ) : null,
+    /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1", children: [
+      /* @__PURE__ */ jsx("span", { className: cx("block truncate", muted && "text-slate-400"), children }),
+      description ? /* @__PURE__ */ jsx("span", { className: "mt-0.5 block truncate text-xs font-normal text-slate-500", children: description }) : null
+    ] })
   ] });
 }
 function CheFuUserDropdown({
@@ -61,16 +76,37 @@ function CheFuUserDropdown({
   menuPlacement = "bottom",
   onSignOut,
   pendingSignOut = false,
+  showUserDetails = false,
   signOutLabel = "Sign out",
   triggerClassName,
   user,
   variant = "cyan"
 }) {
   const [open, setOpen] = useState(false);
+  const [pendingActionKey, setPendingActionKey] = useState(null);
+  const focusTargetOnOpenRef = useRef(null);
+  const menuId = useId();
+  const menuRef = useRef(null);
   const rootRef = useRef(null);
+  const triggerRef = useRef(null);
   const tone = variantClasses[variant];
   const displayName = user.displayName || user.email || "CheFu user";
   const email = user.email || "Signed in";
+  const triggerId = `${menuId}-trigger`;
+  const triggerLabel = `${open ? "Close" : "Open"} account menu for ${displayName}`;
+  const getMenuItems = () => {
+    var _a, _b;
+    return Array.from(
+      (_b = (_a = menuRef.current) == null ? void 0 : _a.querySelectorAll('[role="menuitem"]')) != null ? _b : []
+    ).filter(
+      (item) => item.getAttribute("aria-disabled") !== "true" && !item.hasAttribute("disabled")
+    );
+  };
+  const focusMenuItem = (target) => {
+    const items = getMenuItems();
+    const item = target === "last" ? items[items.length - 1] : items[0];
+    item == null ? void 0 : item.focus();
+  };
   useEffect(() => {
     if (!open) {
       return;
@@ -82,8 +118,10 @@ function CheFuUserDropdown({
       }
     };
     const onKeyDown = (event) => {
+      var _a;
       if (event.key === "Escape") {
         setOpen(false);
+        (_a = triggerRef.current) == null ? void 0 : _a.focus();
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -93,42 +131,112 @@ function CheFuUserDropdown({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
-  const closeAfterAction = async (handler) => {
+  useEffect(() => {
+    if (!open || !focusTargetOnOpenRef.current) {
+      return;
+    }
+    const target = focusTargetOnOpenRef.current;
+    focusTargetOnOpenRef.current = null;
+    const frame = window.requestAnimationFrame(() => {
+      focusMenuItem(target);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
+  const closeAfterAction = async (handler, actionKey) => {
     if (!handler) {
       setOpen(false);
       return;
     }
-    await handler();
-    setOpen(false);
-  };
-  const onTriggerKeyDown = (event) => {
-    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      setOpen(true);
+    setPendingActionKey(actionKey);
+    try {
+      await handler();
+      setOpen(false);
+    } finally {
+      setPendingActionKey(null);
     }
   };
-  return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: cx("relative", className), children: [
+  const onTriggerKeyDown = (event) => {
+    const focusWhenOpen = (target) => {
+      focusTargetOnOpenRef.current = target;
+      if (open) {
+        focusTargetOnOpenRef.current = null;
+        window.requestAnimationFrame(() => focusMenuItem(target));
+        return;
+      }
+      setOpen(true);
+    };
+    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      focusWhenOpen("first");
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      focusWhenOpen("last");
+    }
+  };
+  const onMenuKeyDown = (event) => {
+    var _a, _b, _c, _d;
+    if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      (_a = triggerRef.current) == null ? void 0 : _a.focus();
+      return;
+    }
+    const items = getMenuItems();
+    if (items.length === 0) {
+      return;
+    }
+    const currentIndex = items.indexOf(document.activeElement);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const fallbackIndex = event.key === "ArrowDown" ? 0 : items.length - 1;
+      const nextIndex = currentIndex === -1 ? fallbackIndex : event.key === "ArrowDown" ? (currentIndex + 1) % items.length : (currentIndex - 1 + items.length) % items.length;
+      (_b = items[nextIndex]) == null ? void 0 : _b.focus();
+      return;
+    }
+    if (event.key === "Home") {
+      event.preventDefault();
+      (_c = items[0]) == null ? void 0 : _c.focus();
+      return;
+    }
+    if (event.key === "End") {
+      event.preventDefault();
+      (_d = items[items.length - 1]) == null ? void 0 : _d.focus();
+    }
+  };
+  return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: cx("relative inline-flex", className), children: [
     /* @__PURE__ */ jsxs(
       "button",
       {
+        "aria-controls": open ? menuId : void 0,
         "aria-expanded": open,
         "aria-haspopup": "menu",
+        "aria-label": triggerLabel,
         className: cx(
-          "group flex min-h-11 items-center gap-3 rounded-full border border-white/10 bg-white/[0.06] px-2 py-2 text-left text-white shadow-sm shadow-black/15 outline-none transition",
+          "group flex min-h-11 min-w-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-2 py-2 text-left text-white shadow-sm shadow-black/15 outline-none transition duration-150",
           tone.hover,
           tone.focus,
           "focus-visible:ring-2",
           triggerClassName
         ),
-        onClick: () => setOpen((value) => !value),
+        onClick: () => {
+          focusTargetOnOpenRef.current = null;
+          setOpen((value) => !value);
+        },
+        id: triggerId,
         onKeyDown: onTriggerKeyDown,
+        ref: triggerRef,
         type: "button",
         children: [
           /* @__PURE__ */ jsx(
             "span",
             {
               className: cx(
-                "grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br text-xs font-bold shadow-inner",
+                "grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br text-xs font-bold shadow-inner ring-1 ring-white/15",
                 tone.avatar
               ),
               children: user.photoURL ? /* @__PURE__ */ jsx(
@@ -142,6 +250,10 @@ function CheFuUserDropdown({
               ) : getInitials(user)
             }
           ),
+          showUserDetails ? /* @__PURE__ */ jsxs("span", { className: "min-w-0 pr-1", children: [
+            /* @__PURE__ */ jsx("span", { className: "block max-w-36 truncate text-sm font-semibold leading-4", children: displayName }),
+            /* @__PURE__ */ jsx("span", { className: "block max-w-36 truncate text-[11px] leading-4 text-slate-400", children: email })
+          ] }) : null,
           /* @__PURE__ */ jsx(
             ChevronDown,
             {
@@ -159,10 +271,14 @@ function CheFuUserDropdown({
       "div",
       {
         className: cx(
-          "absolute z-50 w-72 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1220] text-white shadow-2xl shadow-black/40 ring-1 ring-white/5",
+          "absolute z-50 max-h-[min(30rem,calc(100dvh-5rem))] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#0b1220]/95 text-white shadow-2xl shadow-black/40 ring-1 ring-white/5 backdrop-blur-xl",
           align === "right" ? "right-0" : "left-0",
           menuPlacement === "top" ? "bottom-full mb-3" : "top-full mt-3"
         ),
+        "aria-labelledby": triggerId,
+        id: menuId,
+        onKeyDown: onMenuKeyDown,
+        ref: menuRef,
         role: "menu",
         children: [
           /* @__PURE__ */ jsx("div", { className: "border-b border-white/10 bg-white/[0.04] p-4", children: /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3", children: [
@@ -170,7 +286,7 @@ function CheFuUserDropdown({
               "span",
               {
                 className: cx(
-                  "grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-bold",
+                  "grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-bold ring-1 ring-white/15",
                   tone.avatar
                 ),
                 children: user.photoURL ? /* @__PURE__ */ jsx(
@@ -194,7 +310,7 @@ function CheFuUserDropdown({
               "a",
               {
                 className: cx(
-                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-100 transition hover:bg-white/10",
+                  "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-100 transition hover:bg-white/10",
                   tone.focus,
                   "focus-visible:outline-none focus-visible:ring-2"
                 ),
@@ -213,11 +329,15 @@ function CheFuUserDropdown({
                 ]
               }
             ) : null,
-            actions.map((action) => {
+            actions.map((action, index) => {
+              var _a;
+              const actionKey = `${(_a = action.href) != null ? _a : "action"}-${action.label}-${index}`;
+              const actionPending = pendingActionKey === actionKey;
+              const actionDisabled = action.disabled || actionPending;
               const itemClassName = cx(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition",
+                "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition",
                 action.danger ? "text-rose-200 hover:bg-rose-500/10" : "text-slate-100 hover:bg-white/10",
-                action.disabled && "cursor-not-allowed opacity-50",
+                actionDisabled && "cursor-not-allowed opacity-50",
                 tone.focus,
                 "focus-visible:outline-none focus-visible:ring-2"
               );
@@ -225,33 +345,52 @@ function CheFuUserDropdown({
                 return /* @__PURE__ */ jsx(
                   "a",
                   {
-                    "aria-disabled": action.disabled || void 0,
+                    "aria-disabled": actionDisabled || void 0,
                     className: itemClassName,
-                    href: action.disabled ? void 0 : action.href,
+                    href: actionDisabled ? void 0 : action.href,
                     onClick: (event) => {
-                      if (action.disabled) {
+                      if (actionDisabled) {
                         event.preventDefault();
                         return;
                       }
                       setOpen(false);
                     },
                     role: "menuitem",
-                    children: /* @__PURE__ */ jsx(ActionContent, { icon: action.icon, children: action.label })
+                    children: /* @__PURE__ */ jsx(
+                      ActionContent,
+                      {
+                        danger: action.danger,
+                        description: action.description,
+                        icon: action.icon,
+                        muted: actionPending,
+                        children: action.label
+                      }
+                    )
                   },
-                  action.label
+                  actionKey
                 );
               }
               return /* @__PURE__ */ jsx(
                 "button",
                 {
+                  "aria-busy": actionPending || void 0,
                   className: itemClassName,
-                  disabled: action.disabled,
-                  onClick: () => closeAfterAction(action.onClick),
+                  disabled: actionDisabled,
+                  onClick: () => closeAfterAction(action.onClick, actionKey),
                   role: "menuitem",
                   type: "button",
-                  children: /* @__PURE__ */ jsx(ActionContent, { icon: action.icon, children: action.label })
+                  children: /* @__PURE__ */ jsx(
+                    ActionContent,
+                    {
+                      danger: action.danger,
+                      description: action.description,
+                      icon: action.icon,
+                      muted: actionPending,
+                      children: action.label
+                    }
+                  )
                 },
-                action.label
+                actionKey
               );
             })
           ] }),
@@ -259,15 +398,23 @@ function CheFuUserDropdown({
             "button",
             {
               className: cx(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-200 transition hover:bg-rose-500/10",
+                "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-200 transition hover:bg-rose-500/10",
                 tone.focus,
                 "focus-visible:outline-none focus-visible:ring-2 disabled:cursor-wait disabled:opacity-60"
               ),
-              disabled: pendingSignOut,
-              onClick: () => closeAfterAction(onSignOut),
+              disabled: pendingSignOut || pendingActionKey === "sign-out",
+              onClick: () => closeAfterAction(onSignOut, "sign-out"),
               role: "menuitem",
               type: "button",
-              children: /* @__PURE__ */ jsx(ActionContent, { icon: LogOut, muted: pendingSignOut, children: pendingSignOut ? "Signing out..." : signOutLabel })
+              children: /* @__PURE__ */ jsx(
+                ActionContent,
+                {
+                  danger: true,
+                  icon: LogOut,
+                  muted: pendingSignOut || pendingActionKey === "sign-out",
+                  children: pendingSignOut ? "Signing out..." : signOutLabel
+                }
+              )
             }
           ) }) : null
         ]

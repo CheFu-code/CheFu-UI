@@ -8,6 +8,7 @@ type CheFuUserDropdownUser = {
 };
 type CheFuUserDropdownAction = {
     danger?: boolean;
+    description?: string;
     disabled?: boolean;
     href?: string;
     icon?: LucideIcon;
@@ -23,11 +24,12 @@ type CheFuUserDropdownProps = {
     menuPlacement?: "top" | "bottom";
     onSignOut?: () => Promise<void> | void;
     pendingSignOut?: boolean;
+    showUserDetails?: boolean;
     signOutLabel?: string;
     triggerClassName?: string;
     user: CheFuUserDropdownUser;
     variant?: "cyan" | "neutral" | "purple";
 };
-declare function CheFuUserDropdown({ accountHref, accountLabel, actions, align, className, menuPlacement, onSignOut, pendingSignOut, signOutLabel, triggerClassName, user, variant, }: CheFuUserDropdownProps): react_jsx_runtime.JSX.Element;
+declare function CheFuUserDropdown({ accountHref, accountLabel, actions, align, className, menuPlacement, onSignOut, pendingSignOut, showUserDetails, signOutLabel, triggerClassName, user, variant, }: CheFuUserDropdownProps): react_jsx_runtime.JSX.Element;
 
 export { CheFuUserDropdown, type CheFuUserDropdownAction, type CheFuUserDropdownProps, type CheFuUserDropdownUser };
